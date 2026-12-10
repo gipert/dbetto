@@ -48,6 +48,7 @@ def float_representer(dumper, value):
 
 
 yaml.add_representer(float, float_representer)
+yaml.add_representer(AttrsDict, yaml.representer.SafeRepresenter.represent_dict)
 
 
 def load_dict(fname: str, ftype: str | None = None) -> dict:

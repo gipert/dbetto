@@ -42,3 +42,14 @@ def test_load_dict_rejects_python_tags(tmp_path):
     fname.write_text("a: !!python/object/apply:os.getcwd []\n", encoding="utf-8")
     with pytest.raises(yaml.constructor.ConstructorError):
         load_dict(fname)
+
+
+def test_write_attrs_dict_yaml(tmp_path):
+    merged = Props.add_to({"pz": {"tau": 1.5}, "a": 1}, {"pz": {"tau2": 2.5}})
+    assert isinstance(merged, AttrsDict)
+    assert isinstance(merged.pz, AttrsDict)
+
+    fname = tmp_path / "pars.yaml"
+    Props.write_to(fname, merged)
+    assert "!!python" not in fname.read_text(encoding="utf-8")
+    assert load_dict(fname) == {"pz": {"tau": 1.5, "tau2": 2.5}, "a": 1}
